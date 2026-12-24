@@ -54,6 +54,32 @@ test('weather engine uses village point and requests daily gusts',async()=>{
  assert.match(E.weatherUrl(),/latitude=14\.212599/);assert.match(E.weatherUrl(),/wind_gusts_10m_max/);
  assert.match(E.DUST_URL,/latitude=14\.212599/);
 });
+test('actual preview response is accepted and a slow optional model cannot stall it',async()=>{
+ const E=await import('../workers/weather-engine.js');
+ const d=fixture();
+ // Shape and values from the live preview response on 2026-12-24 18:00.
+ Object.assign(d,{latitude:14.235501,longitude:47.16266,timezone:'Asia/Aden',
+  current:{time:date+'T11:00',temperature_2m:19.8,relative_humidity_2m:22,weather_code:0,wind_speed_10m:17.4,wind_direction_10m:354,wind_gusts_10m:39.2,precipitation:0},
+  current_units:{temperature_2m:'°C',wind_speed_10m:'km/h'},
+  hourly_units:{precipitation:'mm',precipitation_probability:'%'},
+  daily_units:{precipitation_sum:'mm'}});
+ d.hourly.uv_index=Array(168).fill(0);
+ assert.equal(E.validate(JSON.parse(JSON.stringify(d)),now).current.temperature_2m,19.8);
+ assert.throws(()=>E.validate({...d,latitude:15},now),/invalid_weather/);
+ const dust={latitude:14.200005,longitude:47.199997,timezone:'Asia/Aden',hourly_units:{dust:'μg/m³'},hourly:{time:d.hourly.time.slice(0,72),dust:Array(72).fill(2273)}};
+ const reply=body=>({ok:true,status:200,body:new Response(JSON.stringify(body)).body});
+ const fetcher=(url,opts)=>new Promise((resolve,reject)=>{
+  if(url.includes('air-quality'))return resolve(reply(dust));
+  if(url.includes('models=')){opts.signal.addEventListener('abort',()=>reject(opts.signal.reason));return;}
+  resolve(reply(JSON.parse(JSON.stringify(d))));
+ });
+ const started=Date.now();
+ const engine=await E.readEngine(now,fetcher,50);
+ assert.ok(Date.now()-started<1000,'optional models must not stall the response');
+ assert.equal(engine.current.wind_gusts_10m,39.2);
+ assert.equal(engine.engine.dust.hourly.dust[0],2273);
+ assert.equal(engine.engine.availableModels,0);
+});
 test('page shows dust and gusts, hides empty ad, explains privacy',()=>{
  const html=fs.readFileSync('public/index.html','utf8');
  for(const id of ['liveDust','liveGust','liveDustNote','bestRainNote'])assert.ok(html.includes('id="'+id+'"'),id);
