@@ -20,13 +20,13 @@ function draw(){
  box(118,568,844,512);text('حالة الطقس في هدى اليوم',625,42,gold,'bold',898,'right',675);text(C.weekday(d.day)+':',670,38,gold,'bold',898,'right');const code=d.code,emoji=code===null?'⛅':[95,96,99].includes(code)?'⛈️':[51,53,55,61,63,65,80,81,82].includes(code)?'🌦️':code===0?'☀️':'⛅';text(emoji,656,54,ink,'normal',197);line(154,702,925);
  row(emoji,'الجو:',C.description(code),756);
  text('🌡️',830,44,ink,'normal',910);text('العظمى:',823,35,gold,'bold',852,'right');text(unit(d.max,'°'),823,43,ink,'bold',646);text('|',823,35,muted,'normal',537);text('الصغرى:',823,35,gold,'bold',498,'right');text(unit(d.min,'°'),823,43,blue,'bold',247);
- row('💨','الرياح:',d.direction+' '+unit(d.windMean,' كم/س'),894,ink,34);
- row('💧','الرطوبة:',unit(d.humidityMean,'٪'),963,blue);
- row('🌧️','توقعات المطر اليوم:',unit(d.chance,'٪'),1034,blue,36);
+ row('💨','متوسط الرياح:',d.direction+' '+unit(d.windMean,' كم/س'),894,ink,34);
+ row('💧','متوسط الرطوبة:',unit(d.humidityMean,'٪'),963,blue);
+ row('🌧️','المطر اليوم:',unit(d.chance,'٪')+(C.finite(d.rain)?' · '+(d.rain<10?d.rain.toFixed(1):Math.round(d.rain))+' ملم':''),1034,blue,34);
  for(let i=0;i<2;i++){const x=i===0?555:118,s=d.stars[i],center=x+203.5;box(x,1115,407,299);text('حساب النجوم الزراعية',1160,29,gold,'bold',center,'center',360);const name=s?.name||'الجدول غير متاح',parts=name.split(' '),last=parts.pop();text('الراصد '+parts.join(' '),1197,28,muted,'normal',center,'center',356);text(last,1231,28,muted,'normal',center);text('نجم '+(s?.star||'غير متاح'),1291,45,gold,'bold',center,'center',350);line(x+30,1318,x+377);text('المنقضي: '+(s?C.number(s.elapsed):'—')+' أيام',1360,30,ink,'normal',center);text('المتبقي: '+(s?C.number(s.remaining):'—')+' أيام',1397,31,gold,'bold',center);}
  box(118,1452,844,337);text('❖ نفحات إيمانية ❖',1508,35,gold);wrap(d.reflection,1567,36,745,48);
  box(156,1649,768,104,'#040f20',31,'#333429',2);text('🌙',1721,48,gold,'normal',864);text(d.ramadan?.active?'رمضان مبارك':'متبقي على شهر رمضان المبارك',1691,32,blue,'bold',508,'center',600);text(d.ramadan?.active?'تقبّل الله طاعتكم':d.ramadan?C.number(d.ramadan.days)+' يومًا':'العداد غير متاح',1735,35,gold,'bold',508);
- const label=[C.weekday(d.day),hijri,greg,C.description(code),'العظمى '+unit(d.max,'°')+' والصغرى '+unit(d.min,'°'),'الرياح '+d.direction+' '+unit(d.windMean,' كم/س'),'الرطوبة خلال اليوم '+unit(d.humidityMean,'٪'),'توقعات المطر اليوم '+unit(d.chance,'٪'),...d.stars.map(s=>s.name+' '+s.star)].join('، ');canvas.setAttribute('aria-label',label);document.getElementById('dailyCardAccessible').textContent=label;
+ const label=[C.weekday(d.day),hijri,greg,C.description(code),'العظمى '+unit(d.max,'°')+' والصغرى '+unit(d.min,'°'),'متوسط الرياح '+d.direction+' '+unit(d.windMean,' كم/س'),'متوسط الرطوبة خلال اليوم '+unit(d.humidityMean,'٪'),'احتمال المطر اليوم '+unit(d.chance,'٪')+(C.finite(d.rain)?' والكمية المتوقعة '+d.rain+' ملم':''),...d.stars.map(s=>s.name+' '+s.star)].join('، ');canvas.setAttribute('aria-label',label);document.getElementById('dailyCardAccessible').textContent=label;
  clearTimeout(midnightTimer);midnightTimer=setTimeout(()=>{draw();window.HadaLiveWeather?.refresh(true);},Math.max(20,C.stamp(d.day)+12*C.HOUR-now+20));
  save.disabled=!d.fresh;status.textContent=d.fresh?'':'بانتظار بيانات حديثة لحفظ البطاقة.';
 }

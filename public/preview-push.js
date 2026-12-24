@@ -10,10 +10,14 @@
  if(!window.isSecureContext||!('serviceWorker' in navigator)||!('Notification' in window)||!('PushManager' in window)){
   show('لتفعيل الإشعارات، افتح الموقع في متصفح مدعوم. على آيفون أضفه إلى الشاشة الرئيسية أولًا.');return;
  }
+ // Defer OneSignal until the visitor opens the alerts/install modal, so a
+ // plain page view sends no device data to the notification provider.
+ // Existing subscriptions keep receiving pushes; delivery does not need
+ // the page SDK to load on every visit.
  button.disabled=true;
- show('جارٍ تجهيز خدمة إشعارات هدى…');
- let loaded=false;
- const timeout=setTimeout(()=>{if(!loaded){button.disabled=true;show('تأخر الاتصال بخدمة الإشعارات. تحقق من الاتصال ثم أعد تحميل الصفحة.','error');}},18000);
+ show('اضغط تفعيل التنبيهات لتجهيز الخدمة.');
+ let loaded=false,loading=false,timeout=null;
+ const armTimeout=()=>{timeout=setTimeout(()=>{if(!loaded){button.disabled=true;show('تأخر الاتصال بخدمة الإشعارات. تحقق من الاتصال ثم أعد تحميل الصفحة.','error');}},18000);};
  window.OneSignalDeferred=window.OneSignalDeferred||[];
  window.OneSignalDeferred.push(async sdk=>{
   try{
@@ -47,16 +51,19 @@
     }
     return result;
    }});
-   loaded=true;clearTimeout(timeout);
+   loaded=true;loading=false;clearTimeout(timeout);
    if(!actual())show('اضغط تفعيل ثم اسمح بالإشعارات.');
   }catch{
    clearTimeout(timeout);button.disabled=true;show('تعذر تجهيز خدمة الإشعارات. تحقق من الإنترنت ثم أعد تحميل الصفحة.','error');
   }
  });
- const script=document.createElement('script');
- script.id='oneSignalPageSdk';script.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';script.defer=true;
- script.onerror=()=>{clearTimeout(timeout);button.disabled=true;show('تعذر تحميل خدمة الإشعارات. أعد المحاولة عند تحسن الاتصال.','error');};
- document.head.appendChild(script);
+ const loadSdk=()=>{if(loaded||loading)return;loading=true;show('جارٍ تجهيز خدمة إشعارات هدى…');armTimeout();
+  const script=document.createElement('script');
+  script.id='oneSignalPageSdk';script.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';script.defer=true;
+  script.onerror=()=>{loading=false;clearTimeout(timeout);button.disabled=true;show('تعذر تحميل خدمة الإشعارات. أعد المحاولة عند تحسن الاتصال.','error');};
+  document.head.appendChild(script);};
+ document.getElementById('installApp')?.addEventListener('click',loadSdk);
+ button.addEventListener('click',loadSdk);
  document.addEventListener('visibilitychange',()=>{if(!loaded)button.disabled=true;});
 })();
 
