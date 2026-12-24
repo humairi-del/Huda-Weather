@@ -141,3 +141,8 @@ html[data-theme="day"] a{color:#1f5c3d}
   *{transition:none!important}
 }
 body,.card,.hero,.stat,.hour,.day{transition:background-color .35s ease,color .35s ease}
+
+/* Plain words first; technical detail folded for whoever wants it. */
+.source-details{margin-top:12px;font-size:.95rem}
+.source-details summary{cursor:pointer;font-weight:700;padding:8px 0}
+#liveUv,#liveDust{font-size:1.15rem;line-height:1.7}

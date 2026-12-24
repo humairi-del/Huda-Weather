@@ -119,3 +119,21 @@ test('page wires both identities without removing any section', () => {
   assert.match(css, /#tracking\{order:2\}/);
   assert.match(css, /#prayer\{order:3\}/);
 });
+
+test('desert dust is words and advice, never a raw number', () => {
+  const C = require('../public/weather-core.js');
+  assert.equal(C.dustLevel(3), 'لا غبار');
+  assert.equal(C.dustLevel(10), 'خفيف');
+  assert.equal(C.dustLevel(100), 'متوسط');
+  assert.equal(C.dustLevel(2273), 'شديد');
+  assert.match(C.dustAdvice('شديد'), /أغلقوا النوافذ/);
+  assert.match(C.dustAdvice('لا غبار'), /لا غبار صحراوي/);
+  const live = fs.readFileSync('public/live-weather.js', 'utf8');
+  assert.doesNotMatch(live, /fmt\(dust\.value\)/);
+  assert.doesNotMatch(live, /fmt\(uv\)/);
+  const html = fs.readFileSync('public/index.html', 'utf8');
+  assert.match(html, /<label>الغبار الصحراوي<\/label>/);
+  assert.match(html, /من أين تأتي هذه الأرقام؟/);
+  // PM2.5/PM10 are not in the current payload and must not be mixed in.
+  assert.doesNotMatch(html, /PM2|PM10|الجزيئات الدقيقة/);
+});

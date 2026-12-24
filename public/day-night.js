@@ -166,13 +166,10 @@
   function renderModels(detail) {
     const el = $('modelAgreement');
     if (!el) return;
-    const n = detail?.engine?.availableModels;
-    // The client payload carries how many comparison models answered, not an
-    // agreement score, so say exactly that instead of inventing confidence.
-    el.textContent = finite(n) && n > 0
-      ? 'النماذج المقارنة المتاحة لهذه القراءة: ' + n + ' — درجة اتفاقها تُعرض في مرحلة الدقة القادمة.'
-      : '';
-    el.hidden = !el.textContent;
+    // Visitors asked for plain words, not technical counts: the folded
+    // source note keeps its simple sentence whatever the payload carries.
+    void detail;
+    el.hidden = false;
   }
   function renderCountdown() {
     const el = $('nextPrayer');
