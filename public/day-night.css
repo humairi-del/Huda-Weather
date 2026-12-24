@@ -1,0 +1,148 @@
+/* Hada Weather — phase 1 of the new identity.
+   «نهار الوادي» (cream/green) by day, «ليل الصحراء» (navy/sand) by night.
+   Loaded last; overrides variables and the hard-coded dark surfaces only.
+   No section is removed — main becomes a flex column so the order below is
+   the order villagers asked for: now, hours/days, prayer, stars, clouds,
+   quakes, then the secondary cards. */
+
+:root{
+  --sand:#e8c98a; --sand-strong:#d9a94f;
+}
+html{font-size:17px}
+body{font-size:1rem;line-height:1.75}
+.small-note,.muted{font-size:.92rem;line-height:1.9}
+.stat label{font-size:.95rem}
+.stat strong{font-size:1.45rem}
+.condition{font-size:1.35rem;font-weight:700}
+.weather-degree{font-size:clamp(4.2rem,18vw,7rem);line-height:1.05;font-weight:800}
+h2{font-size:1.35rem}
+
+/* Section order (visual only; DOM and ids unchanged for existing scripts). */
+main{display:flex;flex-direction:column}
+#hazardBar{order:0}
+#current{order:1}
+#tracking{order:2}
+#prayer{order:3}
+#stars{order:4}
+#weatherMapHub{order:5}
+#earthquakes{order:6}
+#bestRain{order:7}
+#weatherAlerts{order:8}
+#dailyCalendar{order:9}
+.sponsor-live{order:10}
+.ad-banner{order:11}
+
+/* Hazard strip: present in the DOM, visible only with a real hazard. */
+.hazard-bar{
+  margin:18px 0 0;padding:16px 20px;border-radius:16px;
+  background:#7a2e1d;color:#ffe9d6;border:2px solid #b3542f;
+  font-size:1.05rem;line-height:1.9;
+}
+.hazard-bar strong{display:block;font-size:1.15rem;margin-bottom:4px}
+.hazard-bar p{margin:4px 0}
+
+.theme-toggle{
+  display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+  border-radius:12px;padding:11px 14px;font:inherit;font-size:.92rem;
+  white-space:nowrap;min-height:48px;
+}
+.next-prayer{
+  margin:14px 0 0;text-align:center;font-size:1.1rem;font-weight:700;
+}
+.prayer .next-prayer-cell{outline:2px solid var(--sand-strong);outline-offset:-2px}
+.model-agreement{margin:10px 0 0;font-size:.92rem}
+
+/* ---------- ليل الصحراء (night, refines the existing dark identity) ---------- */
+html[data-theme="night"]{
+  color-scheme:dark;
+  --bg:#0b1e3a; --card:#12294d; --line:#2a4470; --muted:#b9c9de;
+  --blue:#8fc3ff; --cyan:#7fe3d4; --white:#f4ead8;
+}
+html[data-theme="night"] body{
+  background:radial-gradient(ellipse at 80% 0,#1d3a66 0,transparent 45%),linear-gradient(180deg,#0b1e3a,#0e2547);
+  color:var(--white);
+}
+html[data-theme="night"] .hero{
+  background:radial-gradient(circle at 22% 0,rgba(232,201,138,.22),transparent 55%),linear-gradient(120deg,#0e2547,#16335e);
+  border:1px solid #2a4470;
+}
+html[data-theme="night"] .condition{color:var(--sand)}
+html[data-theme="night"] .theme-toggle{background:#152b43;border:1px solid #365578;color:#f4ead8}
+html[data-theme="night"] .next-prayer{color:var(--sand)}
+
+/* ---------- نهار الوادي (day) ---------- */
+html[data-theme="day"]{
+  color-scheme:light;
+  --bg:#f7efdc; --card:#fffdf6; --line:#e2d3ae; --muted:#5c6650;
+  --blue:#1f5c3d; --cyan:#1f7a5c; --white:#2e3b2a;
+}
+html[data-theme="day"] body{
+  background:linear-gradient(180deg,#fdf6e9,#f3e8cf);
+  color:#2e3b2a;
+}
+html[data-theme="day"] .preview{background:#e9f0e0;color:#2e4a33;border-bottom:1px solid var(--line)}
+html[data-theme="day"] .card,
+html[data-theme="day"] .about-toggle,
+html[data-theme="day"] .modal-box{background:#fffdf6;border-color:var(--line);color:#2e3b2a}
+html[data-theme="day"] .hero{
+  background:radial-gradient(circle at 22% 0,rgba(217,169,79,.28),transparent 55%),linear-gradient(120deg,#fdf6e9,#eef3df);
+  border:1px solid var(--line);
+}
+html[data-theme="day"] .weather-degree{color:#1f5c3d}
+html[data-theme="day"] .condition{color:#b06a1b}
+html[data-theme="day"] .hero-note{color:#5c6650}
+html[data-theme="day"] .stat{background:#ffffff;border:1px solid var(--line)}
+html[data-theme="day"] .stat label{color:#5c6650}
+html[data-theme="day"] .hour,
+html[data-theme="day"] .day,
+html[data-theme="day"] .prayer div,
+html[data-theme="day"] .install-step,
+html[data-theme="day"] .star-item,
+html[data-theme="day"] .quake-live-item{background:#ffffff;border-color:var(--line);color:#2e3b2a}
+html[data-theme="day"] .hour:first-child{background:#e7f0e2;border-color:#9dbb8f}
+html[data-theme="day"] .hour .chance,
+html[data-theme="day"] .forecast-block .rain-percent,
+html[data-theme="day"] .compact-rain #bestRainValue{color:#1f5c3d}
+html[data-theme="day"] .forecast-part h3{color:#1f5c3d}
+html[data-theme="day"] .best-rain{background:linear-gradient(115deg,#eef3df,#fdf6e9);border-color:var(--line)}
+html[data-theme="day"] .daily-star-badge{background:#e7f0e2;border-color:#c4d6b4;color:#2e4a33}
+html[data-theme="day"] #dailyStarQushar{background:#f3e8cf;border-color:var(--line)}
+html[data-theme="day"] .install-button,
+html[data-theme="day"] .theme-toggle{background:#ffffff;border:1px solid var(--line);color:#2e3b2a}
+html[data-theme="day"] .redesign-btn,
+html[data-theme="day"] .primary{background:#1f5c3d;border-color:#1f5c3d;color:#fdf6e9}
+html[data-theme="day"] .pill{background:#e7f0e2;color:#2e4a33}
+html[data-theme="day"] .smart-alert-strip{background:#e7f0e2;border-color:#9dbb8f;color:#2e3b2a}
+html[data-theme="day"] .smart-alert-strip[data-state="active"]{background:#fbe3d3;border-color:#d9a94f}
+html[data-theme="day"] .smart-alert-strip[data-state="partial"]{background:#fdf6e9;border-color:var(--line)}
+html[data-theme="day"] .alert{background:#fbe3d3;border-color:#d9a94f;color:#7a3413}
+html[data-theme="day"] .hazard-bar{background:#fbe3d3;color:#7a3413;border-color:#b3542f}
+html[data-theme="day"] .next-prayer{color:#1f5c3d}
+html[data-theme="day"] .modal{background:rgba(46,59,42,.45)}
+html[data-theme="day"] .close{background:#f3e8cf;color:#2e3b2a}
+html[data-theme="day"] footer p{color:#5c6650}
+html[data-theme="day"] .footer-end{color:#7a8268}
+html[data-theme="day"] .brand-logo{background:#fdf6e9}
+html[data-theme="day"] .windy-map-frame{background:#f3e8cf}
+html[data-theme="day"] .earthquake-map{background:#e7f0e2}
+html[data-theme="day"] .quake-event{background:#ffffff;color:#2e3b2a;border-color:var(--line)}
+html[data-theme="day"] .sponsor-live-label{color:#b06a1b}
+html[data-theme="day"] .ad-banner-space{background:#f3e8cf}
+html[data-theme="day"] .sea-feed-note{color:#7a5a1d!important}
+html[data-theme="day"] .sea-feed-updated{color:#5c6650!important}
+html[data-theme="day"] a{color:#1f5c3d}
+
+@media (max-width:600px){
+  .weather-degree{font-size:4.6rem}
+  .stat strong{font-size:1.3rem}
+  .theme-toggle{font-size:.85rem;padding:10px 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+body,.card,.hero,.stat,.hour,.day{transition:background-color .35s ease,color .35s ease}
+
+/* Plain words first; technical detail folded for whoever wants it. */
+.source-details{margin-top:12px;font-size:.95rem}
+.source-details summary{cursor:pointer;font-weight:700;padding:8px 0}
+#liveUv,#liveDust{font-size:1.15rem;line-height:1.7}
