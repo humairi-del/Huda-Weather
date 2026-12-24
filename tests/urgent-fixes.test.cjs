@@ -83,8 +83,8 @@ test('actual preview response is accepted and a slow optional model cannot stall
 test('page shows dust and gusts, hides empty ad, explains privacy',()=>{
  const html=fs.readFileSync('public/index.html','utf8');
  for(const id of ['liveDust','liveGust','liveDustNote','bestRainNote'])assert.ok(html.includes('id="'+id+'"'),id);
- assert.match(html,/أعلى احتمال مطر قادم/);assert.doesNotMatch(html,/أفضل فرصة مطر قادمة/);
- assert.match(html,/ad-banner" aria-label="مساحة إعلانية" hidden/);
+ assert.match(html,/أفضل فرصة مطر قادمة على هدى/);
+ assert.doesNotMatch(html,/ad-banner/);
  assert.match(html,/الخصوصية ببساطة/);assert.match(html,/lat=14\.212599/);
 });
 test('sitemap and robots are public assets and secrets are ignored',()=>{

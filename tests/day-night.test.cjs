@@ -132,7 +132,7 @@ test('desert dust is words and advice, never a raw number', () => {
   assert.doesNotMatch(live, /fmt\(dust\.value\)/);
   assert.doesNotMatch(live, /fmt\(uv\)/);
   const html = fs.readFileSync('public/index.html', 'utf8');
-  assert.match(html, /<label>الغبار الصحراوي<\/label>/);
+  assert.match(html, /<h3>الغبار الصحراوي<\/h3>/);
   assert.match(html, /من أين تأتي هذه الأرقام؟/);
   // PM2.5/PM10 are not in the current payload and must not be mixed in.
   assert.doesNotMatch(html, /PM2|PM10|الجزيئات الدقيقة/);
