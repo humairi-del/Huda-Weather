@@ -2,3 +2,7 @@ node_modules/
 .wrangler/
 dist/
 workers/assets.generated.js
+.env
+.env.*
+.dev.vars
+.dev.vars.*

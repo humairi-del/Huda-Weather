@@ -13,8 +13,10 @@ function isFresh(d,now=Date.now()){return d?.engine?.schema==='hada-weather-engi
 function bestWeek(d,now=Date.now()){
  if(!isFresh(d,now))return null;let best=null;
  // Today's daily chance describes the whole day, including hours already past.
- for(let i=0;i<Math.min(7,d.daily.time.length);i++){const chance=d.daily.precipitation_probability_max?.[i];if(!prob(chance))continue;if(!best||chance>best.chance)best={day:d.daily.time[i],chance,description:description(d.daily.weather_code?.[i])};}return best;
+ for(let i=0;i<Math.min(7,d.daily.time.length);i++){const chance=d.daily.precipitation_probability_max?.[i];if(!prob(chance))continue;if(!best||chance>best.chance)best={day:d.daily.time[i],chance,amount:finite(d.daily.precipitation_sum?.[i])&&d.daily.precipitation_sum[i]>=0?d.daily.precipitation_sum[i]:null,description:description(d.daily.weather_code?.[i])};}return best;
 }
+function dustLevel(v){return !finite(v)||v<0?null:v<50?'خفيف':v<150?'متوسط':'شديد';}
+function dustNow(d,now=Date.now()){const dust=d?.engine?.dust,h=dust?.hourly;if(!Array.isArray(h?.time)||!Array.isArray(h.dust))return null;let best=null;for(let i=0;i<h.time.length;i++){const t=stamp(h.time[i]);if(!Number.isFinite(t)||t>now||now-t>=2*HOUR)continue;const v=h.dust[i];if(finite(v)&&v>=0&&(!best||t>best.at))best={value:v,level:dustLevel(v),time:h.time[i],at:t};}return best;}
 function stars(calendar,now=Date.now()){
  const date=dayKey(now),today=Date.parse(date+'T00:00:00Z');return (calendar?.observers||[]).map(o=>{const s=calendar.current(o,today);return {name:o.name,star:s?.name||'الجدول غير متاح',elapsed:s?.elapsed??null,remaining:s?.remaining??null};});
 }
@@ -39,12 +41,12 @@ function dayWeather(d,day){
 }
 function cardData(d,calendar,now=Date.now()){
  const day=dayKey(now),valid=isFresh(d,now),i=valid?d.daily.time.indexOf(day):-1,summary=dayWeather(valid?d:null,day);
- return {day,min:i>=0?d.daily.temperature_2m_min[i]:null,max:i>=0?d.daily.temperature_2m_max[i]:null,chance:i>=0&&prob(d.daily.precipitation_probability_max[i])?d.daily.precipitation_probability_max[i]:null,code:i>=0?d.daily.weather_code[i]:null,...summary,best:bestWeek(d,now),stars:stars(calendar,now),reflection:reflection(now),ramadan:ramadan(now),fresh:valid};
+ return {day,min:i>=0?d.daily.temperature_2m_min[i]:null,max:i>=0?d.daily.temperature_2m_max[i]:null,chance:i>=0&&prob(d.daily.precipitation_probability_max[i])?d.daily.precipitation_probability_max[i]:null,rain:i>=0&&finite(d.daily.precipitation_sum?.[i])&&d.daily.precipitation_sum[i]>=0?d.daily.precipitation_sum[i]:null,gust:i>=0&&finite(d.daily.wind_gusts_10m_max?.[i])?d.daily.wind_gusts_10m_max[i]:null,dust:valid?dustNow(d,now):null,code:i>=0?d.daily.weather_code[i]:null,...summary,best:bestWeek(d,now),stars:stars(calendar,now),reflection:reflection(now),ramadan:ramadan(now),fresh:valid};
 }
 function alerts(d,now=Date.now()){
  if(!isFresh(d,now))return {items:[],complete:false,missing:['الطقس']};
  const h=d.hourly,days=d.daily.time.slice(0,3),items=[],groups=new Map();let complete=true;
- function add(kind,i,text,severity){const day=h.time[i].slice(0,10),key=kind+day;const existing=groups.get(key);if(existing){existing.end=h.time[i];return;}const item={kind,day,time:h.time[i],end:h.time[i],text,severity};groups.set(key,item);items.push(item);}
+ function add(kind,i,text,severity){const time=typeof i==='string'?i:h.time[i],day=time.slice(0,10),key=kind+day;const existing=groups.get(key);if(existing){existing.end=time;return;}const item={kind,day,time,end:time,text,severity};groups.set(key,item);items.push(item);}
  let count=0;
  for(let i=0;i<h.time.length;i++){
   if(!days.includes(h.time[i].slice(0,10))||stamp(h.time[i])+HOUR<=now)continue;count++;
@@ -52,11 +54,13 @@ function alerts(d,now=Date.now()){
   if(finite(temp)&&temp<15)add('cold',i,'انخفاض الحرارة إلى '+number(temp)+'°',2);
   if(finite(temp)&&temp>40)add('hot',i,'ارتفاع الحرارة إلى '+number(temp)+'°',2);
   if([95,96,99].includes(code))add('thunder',i,code===99?'عواصف رعدية قد يصحبها برد قوي':code===96?'عواصف رعدية قد يصحبها برد':'فرص عواصف رعدية',code===99?3:2);
+  const gust=h.wind_gusts_10m?.[i];if(finite(gust)&&gust>=40)add('gust',i,'هبّات رياح قوية قد تبلغ '+number(gust)+' كم/ساعة',gust>=60?3:2);
+  if([45,48].includes(code))add('fog',i,'ضباب متوقع؛ انتبه في الطريق',2);
  }
  const dust=d.engine.dust;let dustComplete=!!dust?.hourly?.time;let dustCount=0;
- if(dustComplete)for(let i=0;i<dust.hourly.time.length;i++){const time=dust.hourly.time[i];if(!days.includes(time.slice(0,10))||stamp(time)+HOUR<=now)continue;dustCount++;const v=dust.hourly.dust?.[i];if(!finite(v)||v<0){dustComplete=false;continue;}if(v>=150){const j=h.time.indexOf(time),wind=h.wind_speed_10m?.[j];if(finite(wind)&&wind>=20)add('dust',j,'غبار صحراوي ورياح نشطة متوقعة',v>=300?3:2);}}
+ if(dustComplete)for(let i=0;i<dust.hourly.time.length;i++){const time=dust.hourly.time[i];if(!days.includes(time.slice(0,10))||stamp(time)+HOUR<=now)continue;dustCount++;const v=dust.hourly.dust?.[i];if(!finite(v)||v<0){dustComplete=false;continue;}if(v>=150)add('dust',time,'غبار صحراوي شديد متوقع (تقدير نموذج)',v>=300?3:2);}
  const missing=[];const expected=Math.ceil((stamp(days[2])+12*HOUR-Math.floor(now/HOUR)*HOUR)/HOUR);if(!complete||count!==expected)missing.push('بعض ساعات الطقس');if(!dustComplete||dustCount!==expected)missing.push('الغبار');
  items.sort((a,b)=>stamp(a.time)-stamp(b.time)||b.severity-a.severity);return {items,complete:missing.length===0,missing};
 }
-return {ZONE,DAY,HOUR,finite,prob,dayKey,stamp,weekday,number,description,direction,isFresh,bestWeek,stars,reflection,ramadan,dayWeather,cardData,alerts};
+return {ZONE,DAY,HOUR,finite,prob,dayKey,stamp,weekday,number,description,direction,isFresh,bestWeek,stars,reflection,ramadan,dayWeather,cardData,alerts,dustLevel,dustNow};
 });
