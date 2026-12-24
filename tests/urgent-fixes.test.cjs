@@ -76,6 +76,7 @@ test('preview builds have an isolated previews block with notifications off',()=
  assert.equal(config.previews?.vars?.PUBLIC_NOTIFICATIONS_ENABLED,'0');
  assert.equal(config.previews?.vars?.PUBLIC_SCHEDULE_ENABLED,'0');
  assert.deepEqual(config.previews?.kv_namespaces,[]);
+ assert.equal(config.preview_urls,true);
  assert.equal(config.vars?.PUBLIC_NOTIFICATIONS_ENABLED,'1');
  assert.equal(config.vars?.PUBLIC_SCHEDULE_ENABLED,'1');
 });
