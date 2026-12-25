@@ -17,7 +17,7 @@ function build(data,now=new Date(),calendar=null){
  const upcoming=points.filter(p=>Date.parse(p.time+':00+03:00')>now.getTime()),rainCandidates=upcoming.filter(p=>p.chance!==null),best=rainCandidates.reduce((a,p)=>!a||p.chance>a.chance?p:a,null);
  const notices=[];if(points.some(p=>p.code!==null&&p.code>=95))notices.push('تظهر احتمالات عواصف رعدية في توقعات اليوم.');if(gust!==null&&gust>=40)notices.push('هبّات رياح قوية متوقعة؛ قد تبلغ '+Math.round(gust)+' كم/س.');
  const dustRows=(data?.engine?.dust?.hourly?.time||[]).map((time,i)=>time.startsWith(date+'T')?number(data.engine.dust.hourly.dust?.[i]):null).filter(v=>v!==null),dustMax=dustRows.length?Math.max(...dustRows):null;
- if(dustMax!==null&&dustMax>=150)notices.push('غبار صحراوي شديد متوقع اليوم (تقدير نموذج).');
+ if(dustMax!==null&&dustMax>=1800)notices.push('تتوقع النماذج غبارًا صحراويًا مؤثرًا اليوم.');
  const completeness=new Set(points.map(p=>p.hour)).size;
  const stars=(calendar?.observers||[]).map(o=>{const info=calendar.current(o,Date.parse(date+'T00:00:00Z'));return {name:o.id==='thay'?'الطهيبي':o.id==='qushar'?'قشعر':o.name,star:info?.name||null,remaining:info?.remaining??null};});
  const windRows=points.filter(p=>p.direction!==null&&p.direction>=0&&p.direction<=360&&p.wind!==null&&p.wind>0);let x=0,y=0,weight=0;for(const p of windRows){const rad=p.direction*Math.PI/180;x+=Math.sin(rad)*p.wind;y+=Math.cos(rad)*p.wind;weight+=p.wind;}

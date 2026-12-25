@@ -15,8 +15,8 @@ function bestWeek(d,now=Date.now()){
  // Today's daily chance describes the whole day, including hours already past.
  for(let i=0;i<Math.min(7,d.daily.time.length);i++){const chance=d.daily.precipitation_probability_max?.[i];if(!prob(chance))continue;if(!best||chance>best.chance)best={day:d.daily.time[i],chance,amount:finite(d.daily.precipitation_sum?.[i])&&d.daily.precipitation_sum[i]>=0?d.daily.precipitation_sum[i]:null,description:description(d.daily.weather_code?.[i])};}return best;
 }
-function dustLevel(v){return !finite(v)||v<0?null:v<10?'لا غبار':v<50?'خفيف':v<150?'متوسط':'شديد';}
-function dustAdvice(level){return level==='شديد'?'الغبار الصحراوي شديد الآن؛ أغلقوا النوافذ، وانتبهوا لمرضى الربو وكبار السن والأطفال.':level==='متوسط'?'الغبار الصحراوي متوسط؛ يُفضّل تقليل البقاء الطويل في الخارج لمرضى الربو.':level==='خفيف'?'الغبار الصحراوي خفيف؛ لا إزعاج يُذكر لمعظم الناس.':level==='لا غبار'?'لا غبار صحراوي يُذكر الآن؛ الهواء صافٍ من الرمال المحمولة.':null;}
+function dustLevel(v){return !finite(v)||v<0?null:v<10?'لا غبار':v<80?'خفيف':v<500?'متوسط':v<1800?'مرتفع':'شديد';}
+function dustAdvice(level){return level==='شديد'?'تتوقع النماذج غبارًا صحراويًا كثيفًا؛ أغلقوا النوافذ، وانتبهوا لمرضى الربو وكبار السن والأطفال.':level==='مرتفع'?'قد يثور غبار صحراوي مع نشاط الرياح؛ مرضى الربو ينتبهون عند الخروج الطويل.':level==='متوسط'?'قد يثور غبار صحراوي خفيف إلى متوسط مع الرياح؛ لا إنذار.':level==='خفيف'?'الغبار الصحراوي خفيف؛ لا إزعاج يُذكر لمعظم الناس.':level==='لا غبار'?'لا غبار صحراوي يُذكر الآن؛ الهواء صافٍ من الرمال المحمولة.':null;}
 function dustNow(d,now=Date.now()){const dust=d?.engine?.dust,h=dust?.hourly;if(!Array.isArray(h?.time)||!Array.isArray(h.dust))return null;let best=null;for(let i=0;i<h.time.length;i++){const t=stamp(h.time[i]);if(!Number.isFinite(t)||t>now||now-t>=2*HOUR)continue;const v=h.dust[i];if(finite(v)&&v>=0&&(!best||t>best.at))best={value:v,level:dustLevel(v),time:h.time[i],at:t};}return best;}
 function stars(calendar,now=Date.now()){
  const date=dayKey(now),today=Date.parse(date+'T00:00:00Z');return (calendar?.observers||[]).map(o=>{const s=calendar.current(o,today);return {name:o.name,star:s?.name||'الجدول غير متاح',elapsed:s?.elapsed??null,remaining:s?.remaining??null};});
@@ -59,7 +59,7 @@ function alerts(d,now=Date.now()){
   if([45,48].includes(code))add('fog',i,'ضباب متوقع؛ انتبه في الطريق',2);
  }
  const dust=d.engine.dust;let dustComplete=!!dust?.hourly?.time;let dustCount=0;
- if(dustComplete)for(let i=0;i<dust.hourly.time.length;i++){const time=dust.hourly.time[i];if(!days.includes(time.slice(0,10))||stamp(time)+HOUR<=now)continue;dustCount++;const v=dust.hourly.dust?.[i];if(!finite(v)||v<0){dustComplete=false;continue;}if(v>=150)add('dust',time,'غبار صحراوي شديد متوقع (تقدير نموذج)',v>=300?3:2);}
+ if(dustComplete)for(let i=0;i<dust.hourly.time.length;i++){const time=dust.hourly.time[i];if(!days.includes(time.slice(0,10))||stamp(time)+HOUR<=now)continue;dustCount++;const v=dust.hourly.dust?.[i];if(!finite(v)||v<0){dustComplete=false;continue;}if(v>=1800)add('dust',time,'غبار صحراوي مؤثر متوقع (تقدير نموذج)',3);}
  const missing=[];const expected=Math.ceil((stamp(days[2])+12*HOUR-Math.floor(now/HOUR)*HOUR)/HOUR);if(!complete||count!==expected)missing.push('بعض ساعات الطقس');if(!dustComplete||dustCount!==expected)missing.push('الغبار');
  items.sort((a,b)=>stamp(a.time)-stamp(b.time)||b.severity-a.severity);return {items,complete:missing.length===0,missing};
 }
