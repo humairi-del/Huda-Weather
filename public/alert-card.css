@@ -1,0 +1,48 @@
+/* The single alert card: modern, luxurious, wide rows on phones.
+   Navy/gold at night, clean light by day. Tone colours stay calm unless
+   the strongest alert is genuinely dangerous. */
+#alertCard{order:0}
+.alert-card{
+  margin:18px 0 0;padding:20px 22px;border-radius:22px;
+  font-size:1.05rem;line-height:1.85;
+}
+.alert-card-kicker{margin:0;font-size:.9rem;font-weight:700;letter-spacing:.4px;opacity:.8}
+.alert-card-title{margin:4px 0 10px;font-size:1.55rem;line-height:1.5}
+.alert-row{padding:12px 0;border-top:1px solid rgba(128,128,128,.25)}
+.alert-row-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:0}
+.alert-row-head strong{font-size:1.15rem}
+.alert-period{font-size:.95rem;opacity:.85}
+.alert-row-detail{margin:2px 0 0}
+.alert-card-foot{margin:12px 0 0;font-size:.92rem;opacity:.85}
+.alert-map{margin-top:14px}
+.alert-map summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:48px}
+.alert-map-frame iframe{width:100%;height:340px;border:0;border-radius:16px;display:block}
+
+/* Night: navy and gold */
+html[data-theme="night"] .alert-card{
+  background:radial-gradient(circle at 85% 0,rgba(212,175,55,.20),transparent 55%),linear-gradient(135deg,#0e2547,#132f59);
+  border:1px solid rgba(212,175,55,.45);color:#f5efe2;
+  box-shadow:0 14px 34px rgba(0,0,0,.35);
+}
+html[data-theme="night"] .alert-card-kicker{color:#d4af37}
+html[data-theme="night"] .alert-card[data-tone="quiet"]{border-color:rgba(127,227,212,.5)}
+html[data-theme="night"] .alert-card[data-tone="danger"]{border-color:#e07a4f;background:radial-gradient(circle at 85% 0,rgba(224,122,79,.28),transparent 55%),linear-gradient(135deg,#2a1a2e,#3a1f2b)}
+html[data-theme="night"] .alert-card[data-tone="warn"]{border-color:rgba(232,201,138,.7)}
+
+/* Day: clean light, gold edge */
+html[data-theme="day"] .alert-card{
+  background:linear-gradient(150deg,#ffffff,#fdf6e9);
+  border:1px solid #e2d3ae;color:#24331f;
+  box-shadow:0 12px 28px rgba(90,70,20,.12);
+}
+html[data-theme="day"] .alert-card-kicker{color:#8a6d3b}
+html[data-theme="day"] .alert-card[data-tone="quiet"]{border-color:#9dbb8f;background:linear-gradient(150deg,#ffffff,#eef5e6)}
+html[data-theme="day"] .alert-card[data-tone="danger"]{border-color:#c96a45;background:linear-gradient(150deg,#fff7f0,#fbe3d3)}
+html[data-theme="day"] .alert-card[data-tone="warn"]{border-color:#d9a94f}
+
+@media (max-width:600px){
+  .alert-card{padding:18px 16px;border-radius:20px}
+  .alert-card-title{font-size:1.4rem}
+  .alert-row-head{flex-direction:column;gap:0}
+  .alert-map-frame iframe{height:300px}
+}

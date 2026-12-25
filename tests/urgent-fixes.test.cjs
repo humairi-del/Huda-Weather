@@ -14,9 +14,11 @@ test('dust level and current dust are explicit',()=>{
  const d=fixture();d.engine.dust.hourly.dust[11]=2291;
  const cur=C.dustNow(d,now);assert.equal(cur.level,'شديد');assert.equal(cur.value,2291);
 });
-test('severe dust alerts even when wind is calm',()=>{
+test('very high model dust is worded as an expectation, not a confirmed severe storm',()=>{
  const d=fixture();d.engine.dust.hourly.dust[14]=2000;d.hourly.wind_speed_10m[14]=3;
- const items=C.alerts(d,now).items;assert.ok(items.some(x=>x.kind==='dust'&&/غبار صحراوي شديد/.test(x.text)));
+ const items=C.alerts(d,now).items;assert.ok(items.some(x=>x.kind==='dust'&&/غبار صحراوي مؤثر متوقع/.test(x.text)));
+ const moderate=fixture();moderate.engine.dust.hourly.dust[14]=400;
+ assert.ok(!C.alerts(moderate,now).items.some(x=>x.kind==='dust'));
 });
 test('strong gusts and fog alert',()=>{
  const d=fixture();d.hourly.wind_gusts_10m[14]=56;d.hourly.weather_code[20]=45;

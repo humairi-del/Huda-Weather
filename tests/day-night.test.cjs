@@ -106,7 +106,7 @@ test('next prayer and countdown wording', () => {
 
 test('page wires both identities without removing any section', () => {
   const html = fs.readFileSync('public/index.html', 'utf8');
-  for (const id of ['themeToggle', 'hazardBar', 'nextPrayer', 'modelAgreement',
+  for (const id of ['themeToggle', 'alertCard', 'nextPrayer', 'modelAgreement',
     'current', 'tracking', 'prayer', 'stars', 'weatherMapHub', 'earthquakes', 'aboutSite']) {
     assert.ok(html.includes('id="' + id + '"'), id);
   }
